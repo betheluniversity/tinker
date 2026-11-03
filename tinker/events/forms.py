@@ -145,6 +145,14 @@ def validate_numeric(form, field):
         raise ValidationError('All Cost fields must be numeric values.')
 
 
+def _normalize_url_override(value):
+    # Cascade dynamic metadata arrives as a list, even for this single URL.
+    if isinstance(value, (list, tuple)):
+        value = next((item for item in value if item not in (None, '')), '')
+    # Also clear the placeholder if an earlier Tinker edit saved it as text.
+    return '' if value in (None, '[None]') else value
+
+
 # ---------------------------------------------------------------------------
 # Event-specific field configuration
 # ---------------------------------------------------------------------------
@@ -164,7 +172,7 @@ _FIELD_EXTRA = {
         'order': 1
     },
     # Specify metadata fields that should be hidden fields
-    'urlOverride': {'render_kw': {'type': 'hidden'}},
+    'urlOverride': {'render_kw': {'type': 'hidden'}, 'filters': [_normalize_url_override]},
     'hide_from_nav': {'render_kw': {'type': 'hidden'}},
     'hide_site_nav': {'render_kw': {'type': 'hidden'}},
     # Field toggles — declarative companion controls that show/hide other fields in the template.
@@ -393,7 +401,8 @@ def _build_event_form_class(multiples={}):
     injected alongside the fixed Cascade metadata fields.
     """
 
-    all_fields = {}
+    # This is Tinker's edit target, independent of Cascade's field definitions.
+    all_fields = {'event_id': HiddenField()}
 
     # Create and add the metadata fields
     metadata_fields = get_metadata_fields(tinker, app.config.get('EVENTS_METADATA_SET', ''))
@@ -520,11 +529,15 @@ def _build_event_form_class(multiples={}):
         field_order = extra.get('order', rk.get('order', 999))
         rk['order'] = field_order
 
+        if 'filters' in extra:
+            field.kwargs.setdefault('filters', []).extend(extra['filters'])
+
         # Render hidden fields as WTForms HiddenField regardless of their original type.
         if rk.get('type') == 'hidden' and field.field_class is not HiddenField:
             all_fields[name] = HiddenField(
                 field.args[0] if field.args else name,
                 default=field.kwargs.get('default', ''),
+                filters=field.kwargs.get('filters', []),
                 render_kw=rk,
             )
             continue

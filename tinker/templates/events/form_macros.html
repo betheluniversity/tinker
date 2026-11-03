@@ -125,7 +125,10 @@
         {# Only process fields that start with the current group path #}
         {% if groups[:group_path|length] == group_path and not is_toggle_control and not external_accordion_card_label and not nested_card_label %}
             {% if is_render_hidden %}
-                {{ render_hidden_value(field) }}
+                {# WTForms HiddenFields are already emitted by hidden_tag(). #}
+                {% if field.type != "HiddenField" %}
+                    {{ render_hidden_value(field) }}
+                {% endif %}
             {% else %}
             {# Add show_class as a class to the wrapper div if present #}
             {% set field_show_class = field.render_kw.show_class if field.render_kw and 'show_class' in field.render_kw else None %}

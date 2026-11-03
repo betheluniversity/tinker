@@ -183,6 +183,7 @@ class EventsView(FlaskView):
         # convert 'On/Off campus' to 'On/Off Campus' for all events
         from tinker.events.forms import get_event_form
         form = get_event_form(multiples=multiples, cascade_data=edit_data)
+        form.event_id.data = event_id
         # if 'location' in edit_data and edit_data['location']:
         #     edit_data['location'].replace(' c', ' C')
 
@@ -192,6 +193,7 @@ class EventsView(FlaskView):
         edit_data, dates, multiples = self.base.build_edit_form(event_id)
         from tinker.events.forms import get_event_form
         form = get_event_form(multiples=multiples, cascade_data=edit_data)
+        form.event_id.data = ''
         new_form = True
 
         return render_template('events/form.html', **locals())
