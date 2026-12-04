@@ -36,6 +36,6 @@ unidecode==0.4.21
 namedentities
 redis
 paramiko
-python-ldap
+python-ldap==3.2.0
 Flask-Mail
 pytz
