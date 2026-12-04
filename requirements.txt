@@ -35,7 +35,7 @@ HTMLParser
 unidecode==0.4.21
 namedentities
 redis
-paramiko==2.7.1
+paramiko==5.0.0
 python-ldap==3.2.0
 Flask-Mail
 pytz
