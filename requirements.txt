@@ -28,7 +28,7 @@ blinker
 discover
 gspread
 oauth2client
-PyOpenSSL==19.1.0
+PyOpenSSL==26.0.0
 chromedriver
 selenium==3.6.0
 HTMLParser
