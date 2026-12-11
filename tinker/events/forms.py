@@ -148,9 +148,8 @@ def validate_numeric(form, field):
 def _normalize_url_override(value):
     # Cascade dynamic metadata arrives as a list, even for this single URL.
     if isinstance(value, (list, tuple)):
-        value = next((item for item in value if item not in (None, '')), '')
-    # Also clear the placeholder if an earlier Tinker edit saved it as text.
-    return '' if value in (None, '[None]') else value
+        value = value[0] if value else ''
+    return '' if value is None else value
 
 
 # ---------------------------------------------------------------------------

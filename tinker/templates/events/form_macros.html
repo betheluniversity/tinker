@@ -13,7 +13,7 @@
 {% macro render_hidden_value(field) -%}
     {% set hidden_value = field.data if field.data is not none else field.default %}
     {% if hidden_value is sequence and hidden_value is not string %}
-        {% for item in hidden_value %}
+        {% for item in hidden_value if item is not none %}
             <input type="hidden" name="{{ field.name }}" value="{{ item }}">
         {% endfor %}
     {% else %}

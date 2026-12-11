@@ -350,13 +350,7 @@ class TinkerController(object):
             }
 
 
-        dynamic_fields = find(mdata, 'dynamicField', False)
-        # now metadata dynamic fields
-        for field in dynamic_fields:
-            if find(field, 'fieldValue', False):
-                # find(item, 'value', False) was set in order for events md select fields to work
-                items = [find(item, 'value', False) for item in find(field, 'fieldValue', False)]
-                edit_data[field['name'].replace('-', '_')] = items
+        self._add_dynamic_metadata_edit_data(edit_data, mdata)
 
         # Add the rest of the fields. Can't loop over these kinds of metadata
         if 'title' in mdata:
@@ -368,6 +362,20 @@ class TinkerController(object):
         edit_data['author'] = find(mdata, 'author', False)
 
         return edit_data
+
+    def _add_dynamic_metadata_edit_data(self, edit_data, mdata):
+        """Add each dynamic metadata field's values to edit_data as a list.
+
+        Cascade returns an empty field as a single null value. Those are dropped
+        so an empty field becomes [] instead of [None], which the form would
+        otherwise render and save back as the text "None".
+        """
+        for field in find(mdata, 'dynamicField', False):
+            field_values = find(field, 'fieldValue', False)
+            if field_values:
+                # find(item, 'value', False) was set in order for events md select fields to work
+                values = [find(item, 'value', False) for item in field_values]
+                edit_data[field['name'].replace('-', '_')] = [value for value in values if value not in (None, '')]
 
     def _cascade_checkbox_text_to_bool(self, value):
         """Convert Cascade checkbox marker text to a python bool.
@@ -407,13 +415,7 @@ class TinkerController(object):
                 node_identifier = node['identifier'].replace('-', '_')
                 edit_data[node_identifier] = self.inspect_sdata_node(node)
 
-        dynamic_fields = find(mdata, 'dynamicField', False)
-        # now metadata dynamic fields
-        for field in dynamic_fields:
-            if find(field, 'fieldValue', False):
-                # find(item, 'value', False) was set in order for events md select fields to work
-                items = [find(item, 'value', False) for item in find(field, 'fieldValue', False)]
-                edit_data[field['name'].replace('-', '_')] = items
+        self._add_dynamic_metadata_edit_data(edit_data, mdata)
 
         # Add the rest of the fields. Can't loop over these kinds of metadata
         if 'title' in mdata:
